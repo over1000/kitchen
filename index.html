@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Learning - Fixed Mobile</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jQuery-rwdImageMaps/1.6/jquery.rwdImageMaps.min.js"></script>
+    <style>
+        body { margin: 0; padding: 0; text-align: center; background-color: #ffffff; font-family: sans-serif; }
+        .instruction { background: #333; color: white; padding: 10px; font-size: 14px; position: relative; z-index: 2000; }
+        
+        /* الحاوية يجب أن تكون مضبوطة بدقة */
+        .image-container { 
+            position: relative; 
+            display: inline-block; 
+            margin: 20px auto; 
+            max-width: 100%;
+        }
+
+        img { 
+            max-width: 100%; 
+            height: auto; 
+            display: block; 
+            z-index: 1;
+        }
+
+        /* مربع التركيز المطور */
+        #highlight-box {
+            position: absolute;
+            pointer-events: none;
+            /* استخدام shadow ضخم لتغطية الشاشة */
+            box-shadow: 0 0 0 5000px rgba(0, 0, 0, 0.7); 
+            z-index: 1000;
+            display: none;
+            border: 2px solid #fff;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        /* إخفاء أي زيادة خارج الحاوية لضمان عدم ظهور شريط تمرير */
+        .outer-wrapper { overflow: hidden; position: relative; width: 100%; }
+
+        area { cursor: pointer; outline: none; }
+    </style>
+</head>
+<body>
+
+    <div class="instruction">أنقر على مكبر الصوت او الكلمة لسماع النطق</div>
+
+    <div class="outer-wrapper">
+        <div class="image-container" id="container">
+            <div id="highlight-box"></div>
+            <img src="kitchen.png" usemap="#image-map" id="colorImage">
+            <map name="image-map">
+    <area onclick="speak('kitchen', this)" coords="495,137,1001,234" shape="rect">
+    <area onclick="speak('cabinet', this)" coords="1061,366,1308,428" shape="rect">
+    <area onclick="speak('faucet', this)" coords="1137,507,1337,566" shape="rect">
+    <area onclick="speak('tap', this)" coords="1105,509,964,559" shape="rect">
+    <area onclick="speak('bottle', this)" coords="1072,571,1321,634" shape="rect">
+    <area onclick="speak('sink', this)" coords="1060,640,1230,683" shape="rect">
+    <area onclick="speak('freezer', this)" coords="1090,687,1340,735" shape="rect">
+    <area onclick="speak('refrigerator', this)" coords="750,888,1130,947" shape="rect">
+    <area onclick="speak('blender', this)" coords="801,952,1076,1002" shape="rect">
+    <area onclick="speak('toaster', this)" coords="994,1066,1255,1127" shape="rect">
+    <area onclick="speak('coffee maker', this)" coords="924,1176,1141,1282" shape="rect">
+    <area onclick="speak('lemon squeezer', this)" coords="669,1188,916,1294" shape="rect">
+    <area onclick="speak('oven', this)" coords="432,876,625,940" shape="rect">
+    <area onclick="speak('cooker hood', this)" coords="569,487,880,545" shape="rect">
+    <area onclick="speak('cooker', this)" coords="723,552,859,628" shape="rect">
+    <area onclick="speak('stove', this)" coords="585,550,699,626" shape="rect">
+    <area onclick="speak('shelf', this)" coords="103,386,310,448" shape="rect">
+    <area onclick="speak('kettle', this)" coords="132,489,366,556" shape="rect">
+    <area onclick="speak('worktop', this)" coords="347,582,69,643" shape="rect">
+    <area onclick="speak('drawer', this)" coords="350,651,89,711" shape="rect">
+    <area onclick="speak('dishwasher', this)" coords="360,961,709,1017" shape="rect">
+    <area onclick="speak('hand mixer', this)" coords="363,1022,693,1078" shape="rect">
+    <area onclick="speak('coffee grinder', this)" coords="350,1101,596,1213" shape="rect">
+    <area onclick="speak('kitchen scale', this)" coords="548,1299,783,1419" shape="rect">
+    <area onclick="speak('microwave', this)" coords="771,1469,1100,1538" shape="rect">
+    <area onclick="speak('oven gloves', this)" coords="788,1544,1015,1644" shape="rect">
+    <area onclick="speak('pressure cooker', this)" coords="1042,1623,1331,1740" shape="rect">
+    <area onclick="speak('whisk', this)" coords="710,1703,912,1764" shape="rect">
+    <area onclick="speak('deep fryer', this)" coords="395,1669,698,1726" shape="rect">
+    <area onclick="speak('waffle iron', this)" coords="204,1655,390,1776" shape="rect">
+</map>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            $('#colorImage').rwdImageMaps();
+            
+            document.body.addEventListener('touchstart', function() {
+                window.speechSynthesis.getVoices();
+            }, {once: true});
+        });
+
+        function speak(word, element) {
+            window.speechSynthesis.cancel();
+            var msg = new SpeechSynthesisUtterance(word);
+            msg.lang = 'en-US';
+            msg.rate = 0.9;
+
+            msg.onend = function() {
+                document.getElementById('highlight-box').style.display = 'none';
+            };
+            
+            window.speechSynthesis.speak(msg);
+
+            // استدعاء وظيفة التظليل مع تأخير بسيط لضمان دقة الحسابات على الموبايل
+            setTimeout(function() {
+                showHighlight(element);
+            }, 10);
+        }
+
+        function showHighlight(areaElement) {
+            var img = document.getElementById('colorImage');
+            var highlight = document.getElementById('highlight-box');
+            
+            // قراءة الإحداثيات الحالية (التي تم تعديلها بواسطة مكتبة rwdImageMaps)
+            var currentCoords = areaElement.coords.split(',');
+            var xCoords = [], yCoords = [];
+
+            for (var i = 0; i < currentCoords.length; i += 2) {
+                xCoords.push(parseFloat(currentCoords[i]));
+                yCoords.push(parseFloat(currentCoords[i+1]));
+            }
+
+            var minX = Math.min(...xCoords);
+            var maxX = Math.max(...xCoords);
+            var minY = Math.min(...yCoords);
+            var maxY = Math.max(...yCoords);
+
+            // تحديد الموقع بدقة متناهية بالنسبة للحاوية
+            highlight.style.left = minX + "px";
+            highlight.style.top = minY + "px";
+            highlight.style.width = (maxX - minX) + "px";
+            highlight.style.height = (maxY - minY) + "px";
+            
+            highlight.style.display = "block";
+        }
+    </script>
+</body>
+</html>
